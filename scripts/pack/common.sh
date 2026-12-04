@@ -45,8 +45,9 @@ OPT_FLAGS="${TDPACK_OPT_FLAGS:--Os -DNDEBUG}"
 #   android: ANDROID_ABI
 # and HAS_STATIC / HAS_JNI / HAS_WEB: which artifacts the target ships.
 # Apple minimum versions match Kotlin/Native's konan.properties
-# (minVersion.macos = 12.0, minVersion.ios = 15.0) so the consumer's K/N link
-# never sees objects built for a newer OS than the Kotlin binary.
+# (minVersion.macos = 12.0, minVersion.ios and .tvos = 15.0, .watchos = 8.0,
+# and 9.0 for watchos_device_arm64) so the consumer's K/N link never sees
+# objects built for a newer OS than the Kotlin binary.
 load_target() {
   TARGET="$1"
   case "$TARGET" in
@@ -65,6 +66,23 @@ load_target() {
     iosX64)
       FAMILY=apple; APPLE_SDK=iphonesimulator; APPLE_ARCH=x86_64; APPLE_MIN=15.0
       APPLE_PLATFORM=ios-simulator; CMAKE_SYSTEM=iOS; TRIPLE=x86_64-apple-ios15.0-simulator ;;
+    tvosArm64)
+      FAMILY=apple; APPLE_SDK=appletvos; APPLE_ARCH=arm64; APPLE_MIN=15.0
+      APPLE_PLATFORM=tvos; CMAKE_SYSTEM=tvOS; TRIPLE=arm64-apple-tvos15.0 ;;
+    tvosSimulatorArm64)
+      FAMILY=apple; APPLE_SDK=appletvsimulator; APPLE_ARCH=arm64; APPLE_MIN=15.0
+      APPLE_PLATFORM=tvos-simulator; CMAKE_SYSTEM=tvOS; TRIPLE=arm64-apple-tvos15.0-simulator ;;
+    # Kotlin/Native's watchosArm64 is arm64_32 (64-bit registers, 32-bit pointers);
+    # the plain arm64 watches are watchosDeviceArm64.
+    watchosArm64)
+      FAMILY=apple; APPLE_SDK=watchos; APPLE_ARCH=arm64_32; APPLE_MIN=8.0
+      APPLE_PLATFORM=watchos; CMAKE_SYSTEM=watchOS; TRIPLE=arm64_32-apple-watchos8.0 ;;
+    watchosDeviceArm64)
+      FAMILY=apple; APPLE_SDK=watchos; APPLE_ARCH=arm64; APPLE_MIN=9.0
+      APPLE_PLATFORM=watchos; CMAKE_SYSTEM=watchOS; TRIPLE=arm64-apple-watchos9.0 ;;
+    watchosSimulatorArm64)
+      FAMILY=apple; APPLE_SDK=watchsimulator; APPLE_ARCH=arm64; APPLE_MIN=8.0
+      APPLE_PLATFORM=watchos-simulator; CMAKE_SYSTEM=watchOS; TRIPLE=arm64-apple-watchos8.0-simulator ;;
     linuxX64)
       FAMILY=linux; KONAN_TARGET=linux_x64; TRIPLE=x86_64-unknown-linux-gnu; LLD_EMULATION=elf_x86_64
       CMAKE_SYSTEM=Linux; CMAKE_PROCESSOR=x86_64 ;;
@@ -100,8 +118,10 @@ load_target() {
   # WEB = Emscripten module + JS glue (an npm package).
   HAS_WEB=0
   case "$TARGET" in
-    ios*)                  HAS_STATIC=1; HAS_JNI=0 ;;
-    mingwArm64|android*)   HAS_STATIC=0; HAS_JNI=1 ;;
+    ios*|tvos*|watchos*)   HAS_STATIC=1; HAS_JNI=0 ;;
+    # macosX64: Kotlin/Native 2.5 has no such target anymore, but JVMs on
+    # Intel Macs still load the JNI library.
+    macosX64|mingwArm64|android*) HAS_STATIC=0; HAS_JNI=1 ;;
     web)                   HAS_STATIC=0; HAS_JNI=0; HAS_WEB=1 ;;
     *)                     HAS_STATIC=1; HAS_JNI=1 ;;
   esac

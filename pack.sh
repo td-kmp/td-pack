@@ -7,9 +7,11 @@
 #   ./pack.sh <target> [step...]
 #
 # Targets (Kotlin/Native names), and what each ships:
-#   static (klib) + JNI : macosArm64 macosX64 linuxX64 linuxArm64 mingwX64
+#   static (klib) + JNI : macosArm64 linuxX64 linuxArm64 mingwX64
 #   static (klib)       : iosArm64 iosSimulatorArm64 iosX64
-#   JNI                 : mingwArm64 androidArm64 androidArm32
+#                         tvosArm64 tvosSimulatorArm64
+#                         watchosArm64 watchosDeviceArm64 watchosSimulatorArm64
+#   JNI                 : macosX64 mingwArm64 androidArm64 androidArm32
 #                         androidX64 androidX86
 #   WebAssembly (npm)   : web
 #
