@@ -333,7 +333,7 @@ jobs:
 
       - name: Verify all packages are present
         run: |
-          STATIC=(macosArm64 macosX64 iosArm64 iosSimulatorArm64 iosX64
+          STATIC=(macosArm64 iosArm64 iosSimulatorArm64 iosX64
                   tvosArm64 tvosSimulatorArm64 watchosArm64 watchosDeviceArm64 watchosSimulatorArm64
                   linuxX64 linuxArm64 mingwX64)
           JNI=(macos-arm64 macos-x64 linux-x64 linux-arm64 windows-x64 windows-arm64
@@ -362,7 +362,7 @@ jobs:
             **Kotlin/Native** — `tdlib-<target>.tar.zst`: `lib/libtdjson.a` (TDLib + OpenSSL + zlib
             as one prelinked object), `include/td/telegram/*.h`, `tdlib.properties` (cinterop
             `headers` / `staticLibraries` / `linkerOpts`).
-            Targets: `macosArm64` `macosX64` `iosArm64` `iosSimulatorArm64` `iosX64`
+            Targets: `macosArm64` `iosArm64` `iosSimulatorArm64` `iosX64`
             `tvosArm64` `tvosSimulatorArm64` `watchosArm64` `watchosDeviceArm64` `watchosSimulatorArm64`
             `linuxX64` `linuxArm64` `mingwX64`.
 

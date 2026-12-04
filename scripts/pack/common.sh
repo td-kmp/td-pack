@@ -45,8 +45,9 @@ OPT_FLAGS="${TDPACK_OPT_FLAGS:--Os -DNDEBUG}"
 #   android: ANDROID_ABI
 # and HAS_STATIC / HAS_JNI / HAS_WEB: which artifacts the target ships.
 # Apple minimum versions match Kotlin/Native's konan.properties
-# (minVersion.macos = 12.0, minVersion.ios = 15.0) so the consumer's K/N link
-# never sees objects built for a newer OS than the Kotlin binary.
+# (minVersion.macos = 12.0, minVersion.ios and .tvos = 15.0, .watchos = 8.0,
+# and 9.0 for watchos_device_arm64) so the consumer's K/N link never sees
+# objects built for a newer OS than the Kotlin binary.
 load_target() {
   TARGET="$1"
   case "$TARGET" in
@@ -65,7 +66,6 @@ load_target() {
     iosX64)
       FAMILY=apple; APPLE_SDK=iphonesimulator; APPLE_ARCH=x86_64; APPLE_MIN=15.0
       APPLE_PLATFORM=ios-simulator; CMAKE_SYSTEM=iOS; TRIPLE=x86_64-apple-ios15.0-simulator ;;
-    # Minimum versions are Kotlin/Native's own (konan.properties: osVersionMin.*).
     tvosArm64)
       FAMILY=apple; APPLE_SDK=appletvos; APPLE_ARCH=arm64; APPLE_MIN=15.0
       APPLE_PLATFORM=tvos; CMAKE_SYSTEM=tvOS; TRIPLE=arm64-apple-tvos15.0 ;;
@@ -119,7 +119,9 @@ load_target() {
   HAS_WEB=0
   case "$TARGET" in
     ios*|tvos*|watchos*)   HAS_STATIC=1; HAS_JNI=0 ;;
-    mingwArm64|android*)   HAS_STATIC=0; HAS_JNI=1 ;;
+    # macosX64: Kotlin/Native 2.5 has no such target anymore, but JVMs on
+    # Intel Macs still load the JNI library.
+    macosX64|mingwArm64|android*) HAS_STATIC=0; HAS_JNI=1 ;;
     web)                   HAS_STATIC=0; HAS_JNI=0; HAS_WEB=1 ;;
     *)                     HAS_STATIC=1; HAS_JNI=1 ;;
   esac
