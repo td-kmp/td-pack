@@ -75,7 +75,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [macosArm64, macosX64, iosArm64, iosSimulatorArm64, iosX64]
+        target:
+          - macosArm64
+          - macosX64
+          - iosArm64
+          - iosSimulatorArm64
+          - iosX64
+          - tvosArm64
+          - tvosSimulatorArm64
+          - watchosArm64
+          - watchosDeviceArm64
+          - watchosSimulatorArm64
     steps:
       - uses: actions/checkout@v5
         with:
@@ -323,7 +333,9 @@ jobs:
 
       - name: Verify all packages are present
         run: |
-          STATIC=(macosArm64 macosX64 iosArm64 iosSimulatorArm64 iosX64 linuxX64 linuxArm64 mingwX64)
+          STATIC=(macosArm64 macosX64 iosArm64 iosSimulatorArm64 iosX64
+                  tvosArm64 tvosSimulatorArm64 watchosArm64 watchosDeviceArm64 watchosSimulatorArm64
+                  linuxX64 linuxArm64 mingwX64)
           JNI=(macos-arm64 macos-x64 linux-x64 linux-arm64 windows-x64 windows-arm64
                android-arm64-v8a android-armeabi-v7a android-x86_64 android-x86)
           missing=0
@@ -351,6 +363,7 @@ jobs:
             as one prelinked object), `include/td/telegram/*.h`, `tdlib.properties` (cinterop
             `headers` / `staticLibraries` / `linkerOpts`).
             Targets: `macosArm64` `macosX64` `iosArm64` `iosSimulatorArm64` `iosX64`
+            `tvosArm64` `tvosSimulatorArm64` `watchosArm64` `watchosDeviceArm64` `watchosSimulatorArm64`
             `linuxX64` `linuxArm64` `mingwX64`.
 
             **JNI** — `tdlib-jni-<platform>.tar.zst`: `lib/libtdjsonjava.{so,dylib}` / `lib/tdjsonjava.dll`

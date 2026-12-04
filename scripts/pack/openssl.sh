@@ -25,6 +25,11 @@ openssl_configure_target() {
     iosArm64)          echo ios64-xcrun ;;
     iosSimulatorArm64) echo iossimulator-arm64-xcrun ;;
     iosX64)            echo iossimulator-x86_64-xcrun ;;
+    # OpenSSL has no tvOS or watchOS targets. For arm64 the iOS ones fit: they
+    # only add -arch and pick the asm flavour, and CC carries the real triple.
+    tvosArm64|watchosDeviceArm64)             echo ios64-xcrun ;;
+    tvosSimulatorArm64|watchosSimulatorArm64) echo iossimulator-arm64-xcrun ;;
+    watchosArm64)      echo tdpack-watchos-arm64_32 ;;   # scripts/pack/openssl-targets.conf
     linuxX64)          echo linux-x86_64-clang ;;
     linuxArm64)        echo linux-aarch64 ;;
     mingwX64)          echo mingw64 ;;
@@ -66,7 +71,7 @@ build_openssl() {
   # MinGW has no relocatable link (lld's COFF port lacks -r), so prelink needs
   # the whole library as bitcode: no hand-written asm there.
   [[ "$FAMILY" == mingw ]] && extra+=(no-asm)
-  [[ "$TARGET" == mingwArm64 ]] && extra+=(--config="$PROJECT_ROOT/scripts/pack/openssl-targets.conf")
+  [[ "$(openssl_configure_target)" == tdpack-* ]] && extra+=(--config="$PROJECT_ROOT/scripts/pack/openssl-targets.conf")
   # Web: no threads (td's Emscripten build is single-threaded), no native asm.
   [[ "$FAMILY" == emscripten ]] && extra+=(no-asm no-threads no-secure-memory)
   if [[ "$FAMILY" == android ]]; then

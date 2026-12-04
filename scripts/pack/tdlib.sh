@@ -62,6 +62,9 @@ build_tdlib() {
         -DCMAKE_SYSTEM_NAME="$CMAKE_SYSTEM"
         -DCMAKE_SYSTEM_PROCESSOR="$APPLE_ARCH"
       )
+      # watchOS has no raw sockets for apps: td talks HTTP through NSURLSession
+      # there (tdnet's DarwinHttp.mm), which its CMake adds only for APPLE_WATCH.
+      [[ "$TARGET" == watchos* ]] && args+=(-DAPPLE_WATCH=TRUE)
       ;;
     linux|mingw)
       args+=(

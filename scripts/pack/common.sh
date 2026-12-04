@@ -65,6 +65,24 @@ load_target() {
     iosX64)
       FAMILY=apple; APPLE_SDK=iphonesimulator; APPLE_ARCH=x86_64; APPLE_MIN=15.0
       APPLE_PLATFORM=ios-simulator; CMAKE_SYSTEM=iOS; TRIPLE=x86_64-apple-ios15.0-simulator ;;
+    # Minimum versions are Kotlin/Native's own (konan.properties: osVersionMin.*).
+    tvosArm64)
+      FAMILY=apple; APPLE_SDK=appletvos; APPLE_ARCH=arm64; APPLE_MIN=15.0
+      APPLE_PLATFORM=tvos; CMAKE_SYSTEM=tvOS; TRIPLE=arm64-apple-tvos15.0 ;;
+    tvosSimulatorArm64)
+      FAMILY=apple; APPLE_SDK=appletvsimulator; APPLE_ARCH=arm64; APPLE_MIN=15.0
+      APPLE_PLATFORM=tvos-simulator; CMAKE_SYSTEM=tvOS; TRIPLE=arm64-apple-tvos15.0-simulator ;;
+    # Kotlin/Native's watchosArm64 is arm64_32 (64-bit registers, 32-bit pointers);
+    # the plain arm64 watches are watchosDeviceArm64.
+    watchosArm64)
+      FAMILY=apple; APPLE_SDK=watchos; APPLE_ARCH=arm64_32; APPLE_MIN=8.0
+      APPLE_PLATFORM=watchos; CMAKE_SYSTEM=watchOS; TRIPLE=arm64_32-apple-watchos8.0 ;;
+    watchosDeviceArm64)
+      FAMILY=apple; APPLE_SDK=watchos; APPLE_ARCH=arm64; APPLE_MIN=9.0
+      APPLE_PLATFORM=watchos; CMAKE_SYSTEM=watchOS; TRIPLE=arm64-apple-watchos9.0 ;;
+    watchosSimulatorArm64)
+      FAMILY=apple; APPLE_SDK=watchsimulator; APPLE_ARCH=arm64; APPLE_MIN=8.0
+      APPLE_PLATFORM=watchos-simulator; CMAKE_SYSTEM=watchOS; TRIPLE=arm64-apple-watchos8.0-simulator ;;
     linuxX64)
       FAMILY=linux; KONAN_TARGET=linux_x64; TRIPLE=x86_64-unknown-linux-gnu; LLD_EMULATION=elf_x86_64
       CMAKE_SYSTEM=Linux; CMAKE_PROCESSOR=x86_64 ;;
@@ -100,7 +118,7 @@ load_target() {
   # WEB = Emscripten module + JS glue (an npm package).
   HAS_WEB=0
   case "$TARGET" in
-    ios*)                  HAS_STATIC=1; HAS_JNI=0 ;;
+    ios*|tvos*|watchos*)   HAS_STATIC=1; HAS_JNI=0 ;;
     mingwArm64|android*)   HAS_STATIC=0; HAS_JNI=1 ;;
     web)                   HAS_STATIC=0; HAS_JNI=0; HAS_WEB=1 ;;
     *)                     HAS_STATIC=1; HAS_JNI=1 ;;

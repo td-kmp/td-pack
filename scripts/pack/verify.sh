@@ -77,7 +77,9 @@ verify() {
   # (konan.properties: linkerKonanFlags.*).
   local runtime
   case "$FAMILY" in
-    apple) runtime="-lc++" ;;
+    apple) runtime="-lc++"
+           # td's NSURLSession transport (watchOS only) is Objective-C.
+           [[ "$TARGET" == watchos* ]] && runtime+=" -lobjc -framework Foundation" ;;
     linux) runtime="-fuse-ld=lld -static-libstdc++ -lpthread -ldl -lm" ;;
     mingw) runtime="-fuse-ld=lld -static-libstdc++ -static-libgcc -lbcrypt
                     -Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive,-Bdynamic" ;;

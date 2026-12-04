@@ -16,7 +16,12 @@ version/commit and how to consume it.
 
 | Targets |
 |---|
-| `macosArm64` `macosX64` `iosArm64` `iosSimulatorArm64` `iosX64` `linuxX64` `linuxArm64` `mingwX64` |
+| `macosArm64` `macosX64` `iosArm64` `iosSimulatorArm64` `iosX64` |
+| `tvosArm64` `tvosSimulatorArm64` `watchosArm64` `watchosDeviceArm64` `watchosSimulatorArm64` |
+| `linuxX64` `linuxArm64` `mingwX64` |
+
+On watchOS, TDLib talks to Telegram over HTTP through `NSURLSession` and has no proxy
+support: the system gives applications no raw sockets there.
 
 ```
 lib/libtdjson.a                       TDLib + OpenSSL + zlib, one prelinked object
